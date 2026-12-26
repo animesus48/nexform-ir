@@ -630,6 +630,13 @@ html:fullscreen body{min-height:100vh}
 .mbars{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:10px}.mbars span{display:block;color:var(--soft);font-size:15px;font-weight:500!important}.mbars p{margin:0;font-weight:700;font-size:17px;color:var(--ink)!important;white-space:nowrap}.mbars small{display:inline!important;font-size:14px;font-weight:500;color:var(--soft)}.mbars div>i{display:block;height:7px;margin-top:7px;border-radius:9px;background:var(--fill2);overflow:hidden}.mbars i i{display:block;height:100%;border-radius:9px;transition:width .5s var(--ease)}:root[data-skin=signal] .mbars i{border-radius:0}
 @media(max-width:420px){.mbars{gap:10px}.mbars p{font-size:16px}.mbars small{font-size:13px}}
 </style>
+<style>
+.goals label,.calc label,.fields label{min-width:0}
+@supports (-webkit-touch-callout:none){
+#gfields #g-start{-webkit-appearance:none!important;appearance:none!important;box-sizing:border-box!important;display:flex!important;align-items:center;width:100%!important;min-width:0!important;max-width:100%!important;padding:0!important;overflow:hidden}
+#gfields #g-start::-webkit-date-and-time-value{box-sizing:border-box;flex:1;margin:0!important;padding:0 15px!important;height:52px;line-height:52px;min-height:0;text-align:start!important}
+}
+</style>
 <section id="v-admin" class="in page" hidden><h2>Manage users</h2><p class="sub">Only you can open this page. It does not show anyone's weight, food or steps.</p><p id="admsg" role="status"></p><div class="adt" id="adt"></div>
 <h2 class="sh">People using NexForm each day</h2><div id="adc"></div>
 <h2 class="sh">Access</h2><form id="adf"><label>Access code<input type="text" id="ad-code" dir="ltr" autocomplete="off" maxlength="40"></label><label class="sw"><input type="checkbox" id="ad-open">Allow new accounts</label><label>Message to everyone<textarea id="ad-note" rows="2" maxlength="300" dir="auto"></textarea></label><div class="foot"><button class="go" style="flex:none">Save</button></div></form>
