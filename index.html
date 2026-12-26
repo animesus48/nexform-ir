@@ -632,17 +632,17 @@ html:fullscreen body{min-height:100vh}
 </style>
 <style>
 .goals label,.calc label,.fields label{min-width:0}
-@supports (-webkit-touch-callout:none){
-#gfields #g-start{-webkit-appearance:none!important;appearance:none!important;box-sizing:border-box!important;display:flex!important;align-items:center;width:100%!important;min-width:0!important;max-width:100%!important;padding:0!important;overflow:hidden}
-#gfields #g-start::-webkit-date-and-time-value{box-sizing:border-box;flex:1;margin:0!important;padding:0 15px!important;height:52px;line-height:52px;min-height:0;text-align:start!important}
-}
+.dbox{position:relative;display:flex;align-items:center;width:100%;height:52px;margin-top:4px;padding-inline:15px;border-radius:14px;background:var(--fill);color:var(--ink);font-size:20px;font-weight:600;overflow:hidden}.dbox:focus-within{background:transparent;box-shadow:0 0 0 2.5px var(--kcal)}
+.dbox span{white-space:nowrap}@media(max-width:350px){.dbox{padding-inline:11px;font-size:17px}}
+.goals .dbox #g-start{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;margin:0!important;padding:0!important;opacity:0!important;-webkit-appearance:none!important;appearance:none!important}
+:root[data-skin=signal] .dbox{border-radius:0;background:#15141f;box-shadow:inset 0 0 0 1px var(--line),inset 3px 0 0 var(--steps);font-family:NexDigits,Barlow,Cairo,sans-serif}:root[data-skin=signal][lang=ar] .dbox{box-shadow:inset 0 0 0 1px var(--line),inset -3px 0 0 var(--steps)}
 </style>
 <section id="v-admin" class="in page" hidden><h2>Manage users</h2><p class="sub">Only you can open this page. It does not show anyone's weight, food or steps.</p><p id="admsg" role="status"></p><div class="adt" id="adt"></div>
 <h2 class="sh">People using NexForm each day</h2><div id="adc"></div>
 <h2 class="sh">Access</h2><form id="adf"><label>Access code<input type="text" id="ad-code" dir="ltr" autocomplete="off" maxlength="40"></label><label class="sw"><input type="checkbox" id="ad-open">Allow new accounts</label><label>Message to everyone<textarea id="ad-note" rows="2" maxlength="300" dir="auto"></textarea></label><div class="foot"><button class="go" style="flex:none">Save</button></div></form>
 <h2 class="sh">People</h2><input type="search" id="ad-q" aria-label="Search by name or email" placeholder="Search by name or email" style="margin-top:14px"><div id="adu"></div><button id="ad-r" style="margin-top:14px">Refresh</button></section>
 </main>
-<footer class="in" style="padding-block:18px 24px;color:var(--soft);font-size:14px;text-align:center">© 2026 Saif Alhariri. All rights reserved.</footer>
+<footer class="in" style="padding-block:18px 24px;color:var(--soft);font-size:14px;text-align:center">© 2026 Saif Alhariri. All rights reserved.<span dir="ltr" style="display:block;margin-top:4px">v28</span></footer>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -1224,12 +1224,13 @@ function charts(W){const N=W.length,every=Math.ceil(N/12);for(const i of['kcols'
 
 /* goals */
 $('gfields').innerHTML=GF.map(([k,l])=>`<label>${l}<input id="g-${k}" ${k==='start'?'type="date"':'inputmode="decimal"'}></label>`).join('');
-function gfill(){for(const [k] of GF){const e=$('g-'+k);if(document.activeElement!==e)e.value=goals[k]??(k==='start'?'2026-12-27':'')}ghint()}
+function gfill(){for(const [k] of GF){const e=$('g-'+k);if(document.activeElement!==e)e.value=goals[k]??(k==='start'?'2026-12-27':'')}dshow();ghint()}
 // do the macro goals fit the calorie goal?
 function ghint(){const H=$('gsum2'),{kcal:k,protein:p,carbs:c,fat:f}=goals;H.replaceChildren();if(!num(k)||!num(p))return;const left=k-p*4,say=(t,b,o)=>{H.append(ge('p','',t));if(b)H.append(gb(b,'',()=>setGoal(o)))};
   if(num(c)&&num(f)){const m=Math.round(p*4+c*4+f*9),n=Math.round((left-f*9)/4);if(Math.abs(m-k)<=25)say(tr('Your protein, carbs and fat fit your calorie goal.'));else say(tr('Your protein, carbs and fat add up to {0} kcal, but your goal is {1}.',f0(m),f0(k)),n>0?tr('Change carbs to {0} g',n):'',{carbs:n});return}
   const F=num(f)?f:num(c)?Math.round((left-c*4)/9):Math.round(Math.min(k*.3,left)/9),C=num(c)?c:Math.round((left-F*9)/4);if(F>0&&C>0)say(tr('For {0} kcal, about {1} g carbs and {2} g fat fit with your protein.',f0(k),f0(C),f0(F)),tr('Use these'),{carbs:C,fat:F})}
 $('gfields').addEventListener('input',()=>setTimeout(ghint));
+let dshow=()=>{};if(CSS.supports('-webkit-touch-callout','none')||window.testDate){const i=$('g-start'),b=document.createElement('span'),t=document.createElement('span');b.className='dbox';i.before(b);b.append(t,i);dshow=()=>{t.textContent=i.value?new Date(i.value+'T00:00').toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'}):'–'};i.addEventListener('input',dshow);i.addEventListener('change',dshow)}
 $('gfields').addEventListener('input',e=>{const k=e.target.id.slice(2),g={...goals};if(k==='start'){if(!/^20\d\d-\d\d-\d\d$/.test(e.target.value))return;g.start=e.target.value}else{const v=parse(e.target.value,/W$/.test(k));if(!okv(k,v)||v===0){e.target.setAttribute('aria-invalid','true');return}e.target.removeAttribute('aria-invalid');if(v===null)delete g[k];else g[k]=v}put('goals',g)});
 
 /* weight plan: a target for the end of every week */
@@ -2469,7 +2470,11 @@ async function connect(){open();account();offerOld();sync();if(view==='admin')ad
 
 // works offline and from the Home Screen
 const homeApp=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
-if(!window.NexNative&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!window.NexNative&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){const had=!!navigator.serviceWorker.controller;let next=false,seenAt=Date.now();
+  // a new version takes over when nobody is typing and no window is open
+  const swap=()=>{if(next&&(document.hidden||!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select')))location.reload()};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!next){next=true;setTimeout(swap,400)}});addEventListener('focusout',()=>setTimeout(swap,900));
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>document.addEventListener('visibilitychange',()=>{swap();if(!document.hidden&&Date.now()-seenAt>3e4){seenAt=Date.now();g.update().catch(()=>{})}})).catch(()=>{})}
 if(homeApp)navigator.storage?.persist?.().catch(()=>{});
 const showIos=()=>{const e=$('ios');if(e)e.hidden=!isIOS||homeApp||!!window.NexNative;const pc=$('pcin');if(pc)pc.hidden=!isPC||homeApp;for(const q of[$('iosic'),$('pcic')])if(q){q.innerHTML=ICO.map(x=>`<button type="button" data-i="${x[0]}" aria-label="${x[1]}" aria-pressed="${x[0]===ui.icon}">${icoSvg(x)}</button>`).join('');q.onclick=e=>{const b=e.target.closest('button');if(!b)return;setUi({...ui,icon:b.dataset.i});try{localStorage.setItem('nexform-icon',b.dataset.i)}catch{}location.reload()}}};
 // installing on a computer: the browser hands over its own install question
